@@ -488,3 +488,28 @@ But one thing we can do is to create a function outside of the function, where i
 other data related to the component and it also should not be created when the component function is executed, where it 
 will receive the gameTurns as property and derive the current active player from it. We can also make use of that function
 inside the setter and it will work continue working as usual.
+
+### Disabling Buttons Conditionally
+
+How can we make that a button can't be clicked multiple times? We can simply go to the game board component and in there
+it would make sense for us to disable the button once it has been selected. By adding the disabled the prop to that button,
+but if we simply set a disabled, it would be set to true and as result no button can be clicked because that map happens
+over a map.
+
+So we can set that property checking if it was already set by a player and set it to false. Our condition to derive that
+value whether it should be disabled or not will be playerSymbol value, meaning that if it is already X or O, it means that
+someone already chose it, and conditionally disable it
+
+### Winning Combinations
+
+On every turn we want to see if any combination has been met. Because in every turn the game can be over.
+
+But where could we make that check? A good place is the app component because we would like to show a "Game Over" screen
+on top of the game whenever that occurs. And we need that information whenever the game is over inside that component.
+
+One of the approaches we could take is to create a helper constant with a value of an array of arrays with every winning
+combination, and exporting it.
+e.g
+
+`[[{row: 0, col: 0}, { row: 0, col: 1}, {row: 0, col: 2}]]` - And so on
+
