@@ -511,5 +511,35 @@ One of the approaches we could take is to create a helper constant with a value 
 combination, and exporting it.
 e.g
 
-`[[{row: 0, col: 0}, { row: 0, col: 1}, {row: 0, col: 2}]]` - And so on
+`[[{row: 0, col: 0}, { row: 0, col: 1}, {row: 0, col: 2}]]` - And so on.
 
+Now we need to add that code to check in every turn to check if one of these combinations was met. To check all these
+combinations in every turn, we can add a logic inside the handleSelectSquare function because this function will be triggered
+whenever a turn happens.
+
+The first thing we could think of doing, is to add a state where we manage the information of whether the game has a winner
+or not, such as, a `hasWinner` boolean state, that would check if the turns array have one of the winning combinations, and
+if that is the case, set that state as true, otherwise, set to false.
+
+We could do like this, but again, we don't need to. That is some redundant state because we can derive the information
+whether we have a winner or not from the gameTurns and we don't need to check for a winner in handleSelectSquare because
+the `App` component function will also execute after every turn. Every time when a square is selected and the `gameTurns`
+state is updated, the component is also updated.
+
+To derive it inside the `App` component, we can start by iterating from every winning combination from the WINNING_COMBINATIONS
+constant, and the thought process would be this:
+
+1. To check the winning combination inside that for loop, we can start by getting the symbol in the first square, because
+every combination is a three square combination where every square is identified by row and col.
+2. In the end, we want to have a look at our gameBoard, which is stored inside the `GameBoard` component, and we want to
+look inside the inner elements from the game board array, and look at the symbols we got in there. Or, to be precise, we
+want to store that symbol we get in a specific position inside the constants we are holding inside the combinations loop,
+this will be done for every square of that possible winning combination. Therefore, we will simply extract the symbol we
+have in our game board for the different elements that make one winning combination
+3. The problem is that the game board constant is inside of the `GameBoard` component, and now we need it inside the `App`
+component
+4. The solution is to simply move the code, meaning that now the App will also hold the gameBoard constant, which is where
+we compute the gameBoard, and since the game board is not being managed by the gameBoard component, instead of passing the
+turns to the GameBoard as prop, we pass the board itself.
+5. Now, we have that gameBoard inside the App component that we are going to iterate over the turns array. And we can now
+extract the different symbols stored in the gameBoard in the positions defined by our winning combinations
