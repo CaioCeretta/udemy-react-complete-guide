@@ -374,7 +374,6 @@ assign the opposite to that variable. But here is a caveat, the prevTurns array 
 to an error when we try to create our condition of the prevTurns[0].player, since it would not exist. So we will also have
 to check if the length is greater than 0
 
-
 ## Using App's gameTurns state in the GameBoard component
 
 Now that we are handling everything inside the App component and passing it down to its children, this is how we are going
@@ -390,9 +389,8 @@ The GameBoard component will receive that turns as property and will do the foll
 2. If a player has already clicked on it. It will do the following
 
 We will loop over our turns and inside that loop, we will extract the information about the turn that occurred from that
-object that we are storing. Every object that is inside the turns array is something like this: 
+object that we are storing. Every object that is inside the turns array is something like this:
 {square: {row: 1, col: 1}, player: "X"}
- 
 
 ## Sharing State Across Components
 
@@ -403,7 +401,7 @@ components will return an ol with the player and the coordinates where it clicke
 dynamic lists, and it could be the row/col since it could be selected just once per game.
 
 We can notice that we don't need to manage any state inside the Log component, instead what we are doing here is called
-*deriving* state. We are making use of the gameBoard constant, which is a computed value derived from some state, in this
+_deriving_ state. We are making use of the gameBoard constant, which is a computed value derived from some state, in this
 case, from the gameTurns state that is managed in the App component.
 
 We are deriving the `gameBoard` from that state and this is how we should think and work with React. To manage as little
@@ -427,7 +425,7 @@ changes the player whenever a box is selected. So we definitely don't need that 
 just to trigger a ui update when that happens.
 
 We might think: Ok, but we need the information about the current/last player, but we already have access to that information
-based on the previous turn of the gameTurns state. 
+based on the previous turn of the gameTurns state.
 
 That means that instead of having a dedicated player state, we can add some derived state. We can start by copying the logic
 inside the handleSelectSquare and place it outside the function. The difference will be that inside the `App` component
@@ -438,15 +436,15 @@ state. With that, we are then deriving the symbol of the currently active player
 
 Even though the code is pretty similar, this was made for a reason related to the asynchronous functioning of a React's
 setState.
- 
+
 ### 1. Outside the `setGameTurns` (Derived for rendering)
 
 ```javascript
-  let currentPlayer = X;
-  if(gameTurns.length > 0 && gameTurns[0].player === "X") currentPlayer = "O";
+let currentPlayer = X;
+if (gameTurns.length > 0 && gameTurns[0].player === "X") currentPlayer = "O";
 ```
 
-° For what it is used: In each component rendering, React needs to know who is the player to play to *show on the screen*
+° For what it is used: In each component rendering, React needs to know who is the player to play to _show on the screen_
 (For example: "Now it's X's player turn") or to style the board
 
 ° How does it work: This variable is directly recalculated based on the current `gameTurn` state. Since React re-renders
@@ -455,16 +453,15 @@ the component every time the state changes, this variable is always in sync with
 ### 2. Inside of `setGameTurns` (Based on the setter previous state)
 
 ```js
-
-  setGameTurns((prevTurns) => {
-    let currentPlayer = X;
-    if(prevTurns.length > 0 && prevTurns[0].player === "X") currentPlayer = "O";
-  })
+setGameTurns((prevTurns) => {
+  let currentPlayer = X;
+  if (prevTurns.length > 0 && prevTurns[0].player === "X") currentPlayer = "O";
+});
 ```
 
 ° For what it is used: To ensure data consistency when the state is synchronously updated
 
-° The problem it avoids (Stale State / Race Condition):  In React, state updates can be scheduled or happen in bulks. If
+° The problem it avoids (Stale State / Race Condition): In React, state updates can be scheduled or happen in bulks. If
 the user clicks too fast on two squares in a row, the globaL `gameTurns` variable can not be updated yet when the second
 click is processed.
 By using the callback function `(prevTurns) => {...}`, we will ensure that we are retrieving the most recent and real of
@@ -485,7 +482,7 @@ the setter and based on the current state.
 However, we can't get rid of the variable inside the gameTurns setter, because it reflects the most "fresh" state update.
 
 But one thing we can do is to create a function outside of the function, where it does'nt need access to the state or any
-other data related to the component and it also should not be created when the component function is executed, where it 
+other data related to the component and it also should not be created when the component function is executed, where it
 will receive the gameTurns as property and derive the current active player from it. We can also make use of that function
 inside the setter and it will work continue working as usual.
 
@@ -530,16 +527,143 @@ To derive it inside the `App` component, we can start by iterating from every wi
 constant, and the thought process would be this:
 
 1. To check the winning combination inside that for loop, we can start by getting the symbol in the first square, because
-every combination is a three square combination where every square is identified by row and col.
+   every combination is a three square combination where every square is identified by row and col.
 2. In the end, we want to have a look at our gameBoard, which is stored inside the `GameBoard` component, and we want to
-look inside the inner elements from the game board array, and look at the symbols we got in there. Or, to be precise, we
-want to store that symbol we get in a specific position inside the constants we are holding inside the combinations loop,
-this will be done for every square of that possible winning combination. Therefore, we will simply extract the symbol we
-have in our game board for the different elements that make one winning combination
-3. The problem is that the game board constant is inside of the `GameBoard` component, and now we need it inside the `App`
-component
+   look inside the inner elements in this nested arrays, and look at the symbols we got in there. Or, to be precise, we
+   want to store that symbol we get in a specific position inside the constants we are holding inside the combinations loop,
+   this will be done for every square of that possible winning combination. Therefore, we will simply extract the symbol we
+   have in our game board for the different elements that make one winning combination
+3. The problem is that the game board constant is inside of the `GameBoard` com onent, and now we need it inside the `App`
+   component
 4. The solution is to simply move the code, meaning that now the App will also hold the gameBoard constant, which is where
-we compute the gameBoard, and since the game board is not being managed by the gameBoard component, instead of passing the
-turns to the GameBoard as prop, we pass the board itself.
+   we compute the gameBoard, and since the game board is not being managed by the gameBoard component, instead of passing the
+   turns to the GameBoard as prop, we pass the board itself.
 5. Now, we have that gameBoard inside the App component that we are going to iterate over the turns array. And we can now
-extract the different symbols stored in the gameBoard in the positions defined by our winning combinations
+   extract the different symbols stored in the gameBoard in the positions defined by our winning combinations
+6. We can now, for instance, assign the firstSymbol to gameBoard[combination[0].row][combination[0].col] to the first symbol
+   and so on.
+7. If we remember, our combinations would be, for example
+
+```js
+    [
+      { row: 0, col: 0 },
+      { row: 0, col: 1 },
+      { row: 0, col: 2 },
+    ],
+    [
+      { row: 1, col: 0 },
+      { row: 1, col: 1 },
+      { row: 1, col: 2 },
+    ],
+```
+
+Now, when we are iteration over each one of these arrays. when we make
+
+```js
+const firstSquareSymbol = gameBoard[combination[0].row][combination[0].col];
+const secondSquareSymbol = gameBoard[combination[1].row][combination[1].col];
+const thirdSquareSymbol = gameBoard[combination[2].row][combination[2].col];
+```
+
+The combinations that are being iterated, are an array with three objects consisting of which row and which col are part
+of the winning position. This means that it will run through every possible combination we set on that array.
+
+8. Now that we checked all the winning combinations, we want to check if they are all equal. Because we know that the game
+   is over if for a possible winning combination all symbols are equal. Like for example, let's say that on the current
+   game, the X player, selected all the squares on the first row, all the three constants defined on the iteration will
+   lead to a winning combination
+
+9. To define if the game has already finished, and some player won the game we can start by first, checking if the firstSquare
+   is null, if that is the case, we can stop the checking because we already now the game hasn't finished yet.
+
+That iteration will happen every time the App is rendered. and it will basically check
+
+`if(firstSquareSymbol && firstSquareSymbol === secondSquareSymbol && firstSquareSymbol === thirdSquareSymbol)`
+
+Because if all three winning conditions are met by the same player, we know we have a winner.
+
+### Why immutability matters
+
+In our `GameOver` component, when a game is finished, a button to restart the game will show up. The functionality to this
+button is pretty easily to achieve. But what does it actually mean to restart the game?
+
+In the end our game is controlled by the gameTurns state. We can think of this state as our single source of truth for
+this entire game. It is used to derive the gameBoard, the activePlayer, and to check for a winner.
+
+This means that for restarting the game we should simply reset gameTurns to an empty array, and all the rest will automatically
+adjust, since all the other data is being derived from that state.
+
+So, to restart a game, all we have to do is to add a function where clear that state when clicking on the rematch button.
+
+But that onClick will not work as expected. It will restart the game by clearing the log, but the overlay still shows,
+informing who won that game and the squares will still show it move that has been made.
+
+This actually is a bug, and a hard to catch one, but it is related to how we are updating our gameBoard. 
+
+In our loop where we populate our gameBoard based on the turns, we are assigning to the gameBoard[row][col] the player
+that has clicked on the button. Here we are over overriding some inner element in a nested arrays, in another array with
+the symbol of the player.
+
+The problem is that the gameBoard where we are setting that value is based on an initialGameBoard constant. And that is
+an array full of arrays. And as mentioned early in this section, arrays are reference values. Meaning that they are stored
+in memory.
+
+When we are using them, even if they are stored in different values, we are always editing that same object or array in
+memory. Therefore, when we set a certain rol-column combination to the player symbol. We are doing that do the same
+original array in memory. Meaning that after restarting the game and emptying the gameTurns state, the initialGameBoard
+is not reset and still the same edited/old array.
+
+#### Game reset solution
+
+The solution to this, is quite simple. We just need to create a copy of the initialGameBoard, e.g
+
+instead of `let gameBoard = initialGameBoard` change it to `let gameBoard = [...initialGameBoard]`;
+
+This will create a copy of the initialGameBoard and assign it to gameBoard, but since it is a nested array, it must also
+be a deep copy, and not just the outer array, but we also need to copy all the inner arrays with
+
+```js 
+let gameBoard = initialGameBoard.map(innerArray => {
+  return [...innerArray]
+})
+```
+
+The reason we don't have to spread the initialGameBoard in this case, is because the map is called on the outer array, and
+it is already returning us a new array. Think of it as
+
+`initialGameBoard` is the external array with 3 items
+`initialGameBoard.map(...)` iterates over the 3 items and creates a new external array with the return of each call
+`[...innerArray]` inside each call creates a new internal array for that line
+
+Now, if we set the gameTurns state as null, when clicking the rematch, the game will start over.
+
+##### But why do we have to also copy the inner arrays and not just the outer one?
+
+The reason we have to make a deep copy (copy both the outer and the inner arrays) comes down to how JS handles memory and
+references.
+
+1. Reference vs Values
+
+In JS. Arrays and objects are reference types. When we create an array of arrays, like [[1, 2], [3, 4]], the outer array
+does not actually store the inner arrays directly inside it. Instead, *it stores the memory addresses (references)* pointing
+to where those inner arrays live in memory
+
+2. What a Shallow copy does
+
+When we make a "shallow copy" of the outer array (for example, using the spread operator [...originalArray] or Array.From()),
+ JS creates a brand new outer array, but it copies the exact same references into it.
+
+ ```js
+
+const original = [[1, 2], [3, 4]];
+const shallowCopy = [...original];
+
+// The outer arrays are different
+
+console.log(original === shallowCopy) // false
+
+// But the inner arrays are the exact same references
+console.log(original[0] === shallowCopy[0]) // true
+```
+
+
