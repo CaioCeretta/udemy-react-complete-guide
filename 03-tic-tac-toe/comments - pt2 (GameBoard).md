@@ -629,7 +629,12 @@ let gameBoard = initialGameBoard.map(innerArray => {
 ```
 
 The reason we don't have to spread the initialGameBoard in this case, is because the map is called on the outer array, and
-it is already returning us a new array. Think of it as
+it is already returning us a new array. 
+
+.map always creates and returns a new array containing the results of the cb for each element. So even before considering
+the spread operator, map creates a new outer array
+
+Think of it as
 
 `initialGameBoard` is the external array with 3 items
 `initialGameBoard.map(...)` iterates over the 3 items and creates a new external array with the return of each call
