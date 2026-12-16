@@ -273,16 +273,16 @@ the UI".
 
 ## Lifting State Up
 
-We now have the game board the basic game board we make sure that we actually switch between the two players, so they take
-different turns and that we place the symbol of the player that is currently active when the button is pressed.
-In addition, it's also good that we highlight the player that is active, with a class, for example.
+We now need to make sure that inside the `GameBoard` component, that we actually switch between the two players, in a way 
+that they take different turns and that we place the symbol of the player that is currently active when the button is pressed
+on a square. In addition, it's also good that we highlight the player that is active, with a class, for example.
 
 But this has one important implication, we need to know it both in the player component as well as on the GameBoard component.
 Because on the GameBoard we need the symbol of the active player, and on the Player we want to dynamically add a CSS class
 to that list item.
 
 But the problem here is that these are two separate components. And how to make sure that both have access to the information
-of which players is currently active?
+of which player is currently active?
 
 Cases like these that are super common we must "lift the state up"
 
@@ -290,8 +290,8 @@ Cases like these that are super common we must "lift the state up"
 
 Lift the state up to the closest ancestor component that has access to all components that need to work with that state.
 
-So instead of managing the information of which players is currently active in the GameBoard or the Player component, which
-would not be enough for the reasons mentioned. We need to manage the state in the closest ancestor component
+So instead of managing the information of which player is currently active in the `GameBoard` or the `Player` component,
+which would not be enough for the reasons mentioned. We need to manage the state in the closest ancestor component
 
 Assume we have a component that holds both components that need the same information. Which in our case, is the App. Because
 the app component can then pass the information both to the GameBoard as well as to the Player via props.
@@ -671,4 +671,80 @@ console.log(original === shallowCopy) // false
 console.log(original[0] === shallowCopy[0]) // true
 ```
 
+## When not to lift state up
+
+When a winning combination is found, and a player symbol is assigned to the winner constant, it gets passed to the
+`GameOver`  child component . And that is ok.
+
+But it would be nicer if instead of just the symbol, we also get the name of the player that won the game.
+
+This means, that we need information about the players names in the App component, because that is where we are deriving the
+winner. At the moment, the player name information is stored inside of the Player component. That is where we are editing,
+and storing the player name. But we are not sharing this name, with any other part of the application.
+
+Hence, we need first to make sure we got those player names out of the `Player` component and move them to the `App` component.
+Then, we could think that we want to lift the state up again. Maybe the `playerName` state, we may want to lift it out of that
+component into the App. but that would be wrong.
+
+It would be wrong because the playerName state is actually used to update its input field on every key store. And if we
+move it out of the player component, that would mean that the entire component is re-evaluated in every key stroke. Which
+also means that the entire gameBoard is re evaluated on every key stroke.
+
+This is really redundant and not what we want to do. In addition, lifting the player state out of the `Player` component
+would also be tricky because we are using the Player component twice and every component should manage its own name.
+
+Therefore, the player component should actually stay it is and inside the App component, add a new state where we store
+the currently set player names. That state will have the value of an object, with the key of 'X' and 'O' and attach the
+name as a value for each key. Its setter will be set to the player component and be called whenever the name is edited
+on the player component
+
+### Computed property names
+
+When i was doing it "by heart", i was creating the function on my own, i created it as
+
+```js
+      setPlayers(prev => {
+      return {
+        ...prev, 
+        symbol: newName
+      }
+    })
+```
+
+but the correct would be to wrap the symbol property with brackets. Why?
+
+A computed property names is a JS resource that allows us to utilize the value of a variable or expression as the name
+of a property of the object. By wrapping it with brackets.
+
+Even though we are receiving that symbol as X and O, which are properties of that object, JS would understand symbol as
+the literal name of the property, and not as the variable we received as param.
+
+Imagine that the function receive
+`{symbol: "X", newName: "Caio"}`
+
+The result would be a new object like
+`{X: 'Player 1', Y: 'Player 2', symbol: 'Caio'}`
+
+It would create a new property instead of of updating the key X
+
+#### What happens when we use [symbol]? 
+
+Now when we define
+```
+return {
+  ...prev,
+  [symbol]: newName
+}
+```
+
+The brackets tell JS to evaluate the expression inside the brackets and use its result as the property name.
+
+Since 'X' is the value of 'X', the result would be
+
+`
+{
+  X: 'Caio',
+  O: 'Player 2'
+}
+`
 
