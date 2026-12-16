@@ -748,3 +748,24 @@ Since 'X' is the value of 'X', the result would be
 }
 `
 
+## Finishing Touches
+
+For the finishing touches we will make a little bit of clean up of the app component to make it cleaner
+
+1. Outsource the game winning logic into a separate function
+
+We will move the logic into a function, outside of the App component to prevent is to being calculated again.
+This approach is very performative, because if, for example, assume that the player of the symbol 'x' name is "Caio". If
+Caio won the game, it would be assigned to winner. But assume that the player name has changed to João. This would cause
+a re-render of the App component and consequently, of the whole game.
+Moving the function to outside of the App component, the winner value would'nt need to be updated manually. It would be
+based on the player that won the game, and at that moment, had that name.
+
+2. Outsource the logic for deriving the game board.
+
+This will follow the same logic of the game winning logic. Where we will create a deriveBoard function, outside of the App,
+and receive the gameTurns state as parameter
+
+3. Create a constant PLAYERS
+
+The idea behind this, is that we can use that inside the App component as the initial value of the players state
