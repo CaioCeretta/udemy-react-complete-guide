@@ -1,12 +1,22 @@
 import { useState } from "react";
 
-export default function Player({ initialName, symbol, isActive }) {
-  const [isEditing, setIsEditing] = useState(false);
+export default function Player({ initialName, symbol, isActive, handleNameChange }) {
   const [playerName, setPlayerName] = useState(initialName);
+  const [isEditing, setIsEditing] = useState(false);
 
   function handleEditClick() {
     setIsEditing((prev) => !prev);
+
+    if(isEditing) {
+      handleNameChange(symbol, playerName)
+    }
   }
+
+  function handleChange(event) {
+    setPlayerName(event.target.value);
+  }
+
+  
 
   return (
     <li className={isActive ? 'active' : ''}>

@@ -22,6 +22,10 @@ function deriveActivePlayer(gameTurns) {
 function App() {
   const [gameTurns, setGameTurns] = useState([]);
   const [hasWinner, setHasWinner] = useState(false);
+  const [players, setPlayers]= useState({
+    'X': 'Player 1',
+    'O': 'Player 2'
+  })
 
   const activePlayer = deriveActivePlayer(gameTurns);
 
@@ -42,7 +46,7 @@ function App() {
     const thirdSquareSymbol = gameBoard[combination[2].row][combination[2].col];
 
     if(firstSquareSymbol && firstSquareSymbol === secondSquareSymbol && firstSquareSymbol === thirdSquareSymbol) {
-      winner = firstSquareSymbol;
+      winner = players[firstSquareSymbol];
     }
   }
 
@@ -64,6 +68,15 @@ function App() {
     return setGameTurns([]);
   }
 
+  function handlePlayerNameChange(symbol, newName) {
+    setPlayers(prev => {
+      return {
+        ...prev, 
+        [symbol]: newName
+      }
+    })
+  }
+
   return (
     <main>
       <div id='game-container'>
@@ -72,11 +85,14 @@ function App() {
             initialName='Player 1'
             symbol='X'
             isActive={activePlayer === "X"}
+            handleNameChange={handlePlayerNameChange}
           />
           <Player
             initialName='Player 2'
             symbol='O'
             isActive={activePlayer === "O"}
+            handleNameChange={handlePlayerNameChange}
+
           />
         </ol>
         {(winner || hasDraw) && <GameOver winner={winner} onRematch={handleRematch} />}
