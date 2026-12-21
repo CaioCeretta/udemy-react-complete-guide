@@ -68,7 +68,20 @@ This would work well because it is explicit, easy to read, and does not depend o
 If we maintain the code receiving `target` or `event`, the `input` would have something like `name="initialInvestment`
 and the handler would read `target.name` and `target.value`.
 But this requires us to be careful. By renaming HTML's name or id without noticing. The state object will win a new wrong
-key (instead of updating the existing value)
+key (instead of updating the existing value).
+
+The code would be like
+
+```js
+function handleChange(event) {
+  const { name, value } = event.target;
+
+  setInvestments(prevInvestments => ({
+    ...prevInvestments,
+    [name]: +value
+  }))
+}
+```
 
 ### Back to the function
 
@@ -83,7 +96,55 @@ function handleChange(inputIdentifier, newValue) {
     [inputIdentifier]: +newValue, // or Number(newValue)
   }))
 }
+```
 
+### Dealing with the function results
+
+Since we now have the Calculator component form, and the investments form data inside App component's investments state,
+we can pass this investments object to the ResultsList component.
+
+This component will be responsible for displaying a table with all the investments, separated by year. And which is the
+more idiomatic way of running over this table and separate each year on a separate row?
+
+The best way is not a for or while imperative repetition tools. But a map, transforming each item of the `annualData` array
+into a tr
+
+##### Why `map()` is the best choice?
+
+. JSX expects expressions that return something. Inside of a component's return. `map()` gives back a new array without
+mutating the original one.
+. Stable Key: Each line has a yearData.year, so key={yearData.year} becomes natural
+. Direct Reading: It is clear that each year becomes a table row
+
+##### Why not `for`?
+
+We could use it and return something from inside of it. But it's not the best approach. This is because in JSX we can't
+directly place a `for` loop, because for is an instruction (statement), and not a expression. One thing we could do is to
+mount the array outside of the return using the for and use `push(...)` a JSX inside of it and render it inside the `<tbody>`
+
+Something like
+
+```js
+const rows = [];
+for(const yearData of annualData) {
+  rows.push(<tr key={yearData.year}>){/* ... */ </tr>}
+}
+
+return (
+  <table id="result">
+    <tbody> {rows}
+  </table>
+)
+```
+
+##### And when to use each?
+
+When `for()` makes sense vs. when `map()` is best
+
+. for + push - shines when we need to accumulate a value without re-summing: For example, to sum totalInterest += yearData.interest
+year by year in a local variable while mounts each line
+. map is usually best in React, by leaving explicit that we are transforming data in elements, and if we want that the
+cumulative we can derive it directly
 
 
 
